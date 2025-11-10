@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Notas - {{ reunion.titulo }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold">Editar Notas de la Reunión</h1>
+    <p class="text-lg text-base-content/70 mt-2">{{ reunion.titulo }} - {{ reunion.fecha_programada.strftime('%d/%m/%Y') }}</p>
+</div>
+
+<div class="card bg-base-100 shadow-xl max-w-4xl">
+    <div class="card-body">
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <p class="font-bold">Registra lo que se discutió en la reunión</p>
+                <p class="text-sm">Estas notas complementan la agenda y el acta oficial</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">{{ form.notas_reunion.label }}</span>
+                    <span class="label-text-alt">{{ form.notas_reunion.description }}</span>
+                </label>
+                {{ form.notas_reunion(class="textarea textarea-bordered h-96", 
+                                     placeholder="Registra aquí los puntos discutidos, decisiones tomadas, acuerdos alcanzados y cualquier información relevante de la reunión...") }}
+                {% if form.notas_reunion.errors %}
+                    {% for error in form.notas_reunion.errors %}
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ error }}</span>
+                        </label>
+                    {% endfor %}
+                {% endif %}
+                <label class="label">
+                    <span class="label-text-alt">Usa este espacio para documentar la reunión de forma detallada</span>
+                </label>
+            </div>
+            
+            <div class="card-actions justify-end mt-6">
+                <a href="{{ url_for('reuniones.detalle', id=reunion.id) }}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save mr-2"></i>
+                    Guardar Notas
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

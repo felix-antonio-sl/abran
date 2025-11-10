@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} - GORE Ñuble{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold">{{ titulo }}</h1>
+</div>
+
+<div class="card bg-base-100 shadow-xl max-w-2xl">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">{{ form.titulo.label }}</span>
+                </label>
+                {{ form.titulo(class="input input-bordered", required=true) }}
+                {% if form.titulo.errors %}
+                    {% for error in form.titulo.errors %}
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ error }}</span>
+                        </label>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">{{ form.fecha_programada.label }}</span>
+                </label>
+                {{ form.fecha_programada(class="input input-bordered", type="datetime-local", required=true) }}
+                {% if form.fecha_programada.errors %}
+                    {% for error in form.fecha_programada.errors %}
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ error }}</span>
+                        </label>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="card-actions justify-end mt-6">
+                <a href="{{ url_for('reuniones.lista') }}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save mr-2"></i>
+                    Guardar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

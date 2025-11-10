@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Actualizar Progreso - Compromiso #{{ compromiso.id }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold">Actualizar Progreso</h1>
+    <p class="text-lg text-base-content/70 mt-2">Compromiso #{{ compromiso.id }}</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2">
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <!-- Descripción del compromiso -->
+                <div class="alert alert-info mb-4">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <p class="font-bold">Compromiso:</p>
+                        <p>{{ compromiso.descripcion }}</p>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">{{ form.estado.label }}</span>
+                        </label>
+                        {{ form.estado(class="select select-bordered", required=true) }}
+                        <label class="label">
+                            <span class="label-text-alt">Selecciona el estado actual del compromiso</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">{{ form.comentario.label }}</span>
+                        </label>
+                        {{ form.comentario(class="textarea textarea-bordered h-32", 
+                                          placeholder="Describe el progreso, dificultades encontradas, próximos pasos, etc.") }}
+                        <label class="label">
+                            <span class="label-text-alt">Opcional pero recomendado para mantener trazabilidad</span>
+                        </label>
+                    </div>
+                    
+                    <div class="card-actions justify-end mt-6">
+                        <a href="{{ url_for('compromisos.detalle', id=compromiso.id) }}" class="btn btn-ghost">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save mr-2"></i>
+                            Guardar Actualización
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar con info -->
+    <div>
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h3 class="card-title text-lg">Información</h3>
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-sm text-base-content/70">Estado Actual</p>
+                        <span class="badge badge-{{ 'warning' if compromiso.estado == 'en_progreso' else 'ghost' }}">
+                            {{ compromiso.estado.replace('_', ' ')|upper }}
+                        </span>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-base-content/70">Prioridad</p>
+                        <span class="badge badge-{{ 'error' if compromiso.prioridad == 'urgente' else 'warning' if compromiso.prioridad == 'alta' else 'info' }}">
+                            {{ compromiso.prioridad|upper }}
+                        </span>
+                    </div>
+                    
+                    {% if compromiso.fecha_limite %}
+                    <div>
+                        <p class="text-sm text-base-content/70">Fecha Límite</p>
+                        <p class="font-bold {{ 'text-error' if compromiso.esta_vencido() }}">
+                            {{ compromiso.fecha_limite.strftime('%d/%m/%Y') }}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="alert alert-warning text-sm">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <p class="font-bold">Nota:</p>
+                        <p>Si marcas como "Completado", el jefe o administrador deberá verificarlo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

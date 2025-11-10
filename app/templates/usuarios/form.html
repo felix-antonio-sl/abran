@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if usuario else 'Nuevo' }} Usuario - GORE Ñuble{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold">
+        <i class="fas fa-user-{{ 'edit' if usuario else 'plus' }} mr-2"></i>
+        {{ 'Editar' if usuario else 'Nuevo' }} Usuario
+    </h1>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2">
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">Nombre Completo</span>
+                        </label>
+                        <input type="text" name="nombre" class="input input-bordered" 
+                               value="{{ usuario.nombre if usuario else nombre or '' }}" required>
+                    </div>
+                    
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">Email</span>
+                        </label>
+                        <input type="email" name="email" class="input input-bordered" 
+                               value="{{ usuario.email if usuario else email or '' }}" required>
+                        <label class="label">
+                            <span class="label-text-alt">Se usará para iniciar sesión</span>
+                        </label>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Rol</span>
+                            </label>
+                            <select name="rol" class="select select-bordered" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="admin" {{ 'selected' if usuario and usuario.rol == 'admin' else 'selected' if rol == 'admin' }}>
+                                    Administrador/a
+                                </option>
+                                <option value="jefe" {{ 'selected' if usuario and usuario.rol == 'jefe' else 'selected' if rol == 'jefe' }}>
+                                    Jefe de División
+                                </option>
+                                <option value="encargado" {{ 'selected' if usuario and usuario.rol == 'encargado' else 'selected' if rol == 'encargado' }}>
+                                    Encargado/a
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Unidad</span>
+                            </label>
+                            <select name="unidad_id" class="select select-bordered">
+                                <option value="">Sin unidad</option>
+                                {% for unidad in unidades %}
+                                <option value="{{ unidad.id }}" {{ 'selected' if usuario and usuario.unidad_id == unidad.id else 'selected' if unidad_id == unidad.id }}>
+                                    {{ unidad.nombre }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <label class="label">
+                                <span class="label-text-alt">Puedes gestionar unidades en el menú Administración</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="divider">Contraseña</div>
+                    
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">{{ 'Nueva Contraseña' if usuario else 'Contraseña' }}</span>
+                        </label>
+                        <input type="password" name="password" class="input input-bordered" 
+                               {{ 'required' if not usuario else '' }}
+                               minlength="6">
+                        <label class="label">
+                            <span class="label-text-alt">
+                                {% if usuario %}
+                                Dejar vacío para mantener la contraseña actual
+                                {% else %}
+                                Mínimo 6 caracteres
+                                {% endif %}
+                            </span>
+                        </label>
+                    </div>
+                    
+                    <div class="card-actions justify-end mt-6">
+                        <a href="{{ url_for('usuarios.lista') }}" class="btn btn-ghost">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save mr-2"></i>
+                            {{ 'Actualizar' if usuario else 'Crear' }} Usuario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar con info -->
+    <div>
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h3 class="card-title text-lg">Roles y Permisos</h3>
+                
+                <div class="space-y-4 text-sm">
+                    <div>
+                        <p class="font-bold text-accent">
+                            <i class="fas fa-user-shield mr-1"></i>
+                            Administrador/a
+                        </p>
+                        <ul class="list-disc list-inside ml-4 text-base-content/70">
+                            <li>Gestión completa del sistema</li>
+                            <li>Iniciar/terminar reuniones</li>
+                            <li>Verificar compromisos</li>
+                            <li>Gestionar usuarios</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="divider my-2"></div>
+                    
+                    <div>
+                        <p class="font-bold text-secondary">
+                            <i class="fas fa-user-tie mr-1"></i>
+                            Jefe de División
+                        </p>
+                        <ul class="list-disc list-inside ml-4 text-base-content/70">
+                            <li>Ver todas las reuniones</li>
+                            <li>Agregar temas a agenda</li>
+                            <li>Crear compromisos</li>
+                            <li>Verificar compromisos</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="divider my-2"></div>
+                    
+                    <div>
+                        <p class="font-bold">
+                            <i class="fas fa-user mr-1"></i>
+                            Encargado/a
+                        </p>
+                        <ul class="list-disc list-inside ml-4 text-base-content/70">
+                            <li>Ver reuniones</li>
+                            <li>Agregar temas a agenda</li>
+                            <li>Actualizar sus compromisos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if usuario %}
+        <div class="card bg-base-100 shadow-xl mt-6">
+            <div class="card-body">
+                <h3 class="card-title text-lg">Información</h3>
+                <div class="space-y-2 text-sm">
+                    <p><strong>Compromisos asignados:</strong> {{ usuario.compromisos_asignados.count() }}</p>
+                    <p><strong>Creado:</strong> {{ usuario.creado_en.strftime('%d/%m/%Y') }}</p>
+                    <p><strong>Estado:</strong> 
+                        <span class="badge badge-{{ 'success' if usuario.activo else 'error' }} badge-sm">
+                            {{ 'Activo' if usuario.activo else 'Inactivo' }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - GORE Ñuble{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold mb-2">
+        <i class="fas fa-tachometer-alt mr-2"></i>
+        Dashboard
+    </h1>
+    <p class="text-lg text-base-content/70">Bienvenido/a, {{ current_user.nombre }}</p>
+</div>
+
+<!-- Estadísticas -->
+<div class="stats shadow w-full mb-6">
+    <div class="stat">
+        <div class="stat-figure text-primary">
+            <i class="fas fa-tasks text-3xl"></i>
+        </div>
+        <div class="stat-title">Total Compromisos</div>
+        <div class="stat-value text-primary">{{ total_compromisos }}</div>
+    </div>
+    
+    <div class="stat">
+        <div class="stat-figure text-success">
+            <i class="fas fa-check-circle text-3xl"></i>
+        </div>
+        <div class="stat-title">Completados</div>
+        <div class="stat-value text-success">{{ compromisos_completados }}</div>
+    </div>
+    
+    <div class="stat">
+        <div class="stat-figure text-warning">
+            <i class="fas fa-clock text-3xl"></i>
+        </div>
+        <div class="stat-title">Pendientes</div>
+        <div class="stat-value text-warning">{{ compromisos_pendientes }}</div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Próxima Reunión -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+            <h2 class="card-title">
+                <i class="fas fa-calendar-alt mr-2"></i>
+                Próxima Reunión
+            </h2>
+            {% if proxima_reunion %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <h3 class="font-bold">{{ proxima_reunion.titulo }}</h3>
+                        <div class="text-sm">
+                            {{ proxima_reunion.fecha_programada.strftime('%d/%m/%Y %H:%M') }}
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <span class="badge badge-{{ 'info' if proxima_reunion.estado == 'pre' else 'warning' if proxima_reunion.estado == 'en_reunion' else 'success' }}">
+                        {{ 'PREPARACIÓN' if proxima_reunion.estado == 'pre' else 'EN REUNIÓN' if proxima_reunion.estado == 'en_reunion' else 'TERMINADA' }}
+                    </span>
+                </div>
+                <div class="card-actions justify-end mt-4">
+                    <a href="{{ url_for('reuniones.detalle', id=proxima_reunion.id) }}" class="btn btn-primary btn-sm">
+                        Ver Detalles
+                    </a>
+                </div>
+            {% else %}
+                <p class="text-base-content/70">No hay reuniones programadas</p>
+                <div class="card-actions justify-end mt-4">
+                    <a href="{{ url_for('reuniones.nueva') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus mr-1"></i>
+                        Nueva Reunión
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Mis Compromisos -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+            <h2 class="card-title">
+                <i class="fas fa-user-check mr-2"></i>
+                Mis Compromisos
+            </h2>
+            {% if mis_compromisos %}
+                <div class="overflow-x-auto">
+                    <table class="table table-sm">
+                        <tbody>
+                            {% for compromiso in mis_compromisos[:5] %}
+                            <tr>
+                                <td>
+                                    <div class="flex items-center gap-2">
+                                        <span class="badge badge-{{ 'error' if compromiso.prioridad == 'urgente' else 'warning' if compromiso.prioridad == 'alta' else 'info' }} badge-sm">
+                                            {{ compromiso.prioridad }}
+                                        </span>
+                                        <a href="{{ url_for('compromisos.detalle', id=compromiso.id) }}" class="link link-hover">
+                                            {{ compromiso.descripcion[:50] }}...
+                                        </a>
+                                    </div>
+                                    {% if compromiso.fecha_limite %}
+                                    <div class="text-xs text-base-content/60">
+                                        <i class="fas fa-calendar mr-1"></i>
+                                        {{ compromiso.fecha_limite.strftime('%d/%m/%Y') }}
+                                        {% if compromiso.esta_vencido() %}
+                                        <span class="text-error font-bold">VENCIDO</span>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-base-content/70">No tienes compromisos pendientes</p>
+            {% endif %}
+            <div class="card-actions justify-end mt-4">
+                <a href="{{ url_for('compromisos.lista') }}?responsable=mis" class="btn btn-primary btn-sm">
+                    Ver Todos
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secciones para Jefes/Admin -->
+{% if current_user.es_jefe() or current_user.es_admin() %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+    <!-- Compromisos Vencidos -->
+    {% if compromisos_vencidos %}
+    <div class="card bg-base-100 shadow-xl border-l-4 border-error">
+        <div class="card-body">
+            <h2 class="card-title text-error">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                Compromisos Vencidos
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="table table-sm">
+                    <tbody>
+                        {% for compromiso in compromisos_vencidos[:5] %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('compromisos.detalle', id=compromiso.id) }}" class="link link-hover">
+                                    {{ compromiso.descripcion[:40] }}...
+                                </a>
+                                <div class="text-xs text-base-content/60">
+                                    Responsable: {{ compromiso.responsable.nombre }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Pendientes de Verificación -->
+    {% if compromisos_verificar %}
+    <div class="card bg-base-100 shadow-xl border-l-4 border-warning">
+        <div class="card-body">
+            <h2 class="card-title text-warning">
+                <i class="fas fa-clipboard-check mr-2"></i>
+                Pendientes de Verificación
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="table table-sm">
+                    <tbody>
+                        {% for compromiso in compromisos_verificar[:5] %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('compromisos.detalle', id=compromiso.id) }}" class="link link-hover">
+                                    {{ compromiso.descripcion[:40] }}...
+                                </a>
+                                <div class="text-xs text-base-content/60">
+                                    Por: {{ compromiso.responsable.nombre }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

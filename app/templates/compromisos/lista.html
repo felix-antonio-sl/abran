@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Compromisos - GORE Ñuble{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold">
+        <i class="fas fa-tasks mr-2"></i>
+        Compromisos
+    </h1>
+</div>
+
+<!-- Filtros -->
+<div class="card bg-base-100 shadow-xl mb-6">
+    <div class="card-body">
+        <h2 class="card-title text-lg mb-4">
+            <i class="fas fa-filter mr-2"></i>
+            Filtros
+        </h2>
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text">Estado</span>
+                </label>
+                <select name="estado" class="select select-bordered select-sm">
+                    <option value="todos" {{ 'selected' if estado_actual == 'todos' }}>Todos</option>
+                    <option value="pendiente" {{ 'selected' if estado_actual == 'pendiente' }}>Pendiente</option>
+                    <option value="en_progreso" {{ 'selected' if estado_actual == 'en_progreso' }}>En Progreso</option>
+                    <option value="completado" {{ 'selected' if estado_actual == 'completado' }}>Completado</option>
+                    <option value="verificado" {{ 'selected' if estado_actual == 'verificado' }}>Verificado</option>
+                </select>
+            </div>
+            
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text">Prioridad</span>
+                </label>
+                <select name="prioridad" class="select select-bordered select-sm">
+                    <option value="todas" {{ 'selected' if prioridad_actual == 'todas' }}>Todas</option>
+                    <option value="urgente" {{ 'selected' if prioridad_actual == 'urgente' }}>Urgente</option>
+                    <option value="alta" {{ 'selected' if prioridad_actual == 'alta' }}>Alta</option>
+                    <option value="media" {{ 'selected' if prioridad_actual == 'media' }}>Media</option>
+                    <option value="baja" {{ 'selected' if prioridad_actual == 'baja' }}>Baja</option>
+                </select>
+            </div>
+            
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text">Responsable</span>
+                </label>
+                <select name="responsable" class="select select-bordered select-sm">
+                    <option value="todos" {{ 'selected' if responsable_actual == 'todos' }}>Todos</option>
+                    <option value="mis" {{ 'selected' if responsable_actual == 'mis' }}>Mis Compromisos</option>
+                    {% for usuario in usuarios %}
+                    <option value="{{ usuario.id }}" {{ 'selected' if responsable_actual == usuario.id|string }}>
+                        {{ usuario.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text">&nbsp;</span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fas fa-search mr-2"></i>
+                    Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de Compromisos -->
+<div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+        {% if compromisos.items %}
+        <div class="overflow-x-auto">
+            <table class="table table-zebra">
+                <thead>
+                    <tr>
+                        <th>Compromiso</th>
+                        <th>Responsable</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Fecha Límite</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for compromiso in compromisos.items %}
+                    <tr class="{{ 'bg-error/10' if compromiso.esta_vencido() }}">
+                        <td>
+                            <div class="max-w-md">
+                                {{ compromiso.descripcion[:80] }}{% if compromiso.descripcion|length > 80 %}...{% endif %}
+                            </div>
+                            <div class="text-xs text-base-content/60 mt-1">
+                                Reunión: {{ compromiso.reunion.titulo }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <div>
+                                    <div class="font-bold text-sm">{{ compromiso.responsable.nombre }}</div>
+                                    <div class="text-xs text-base-content/70">{{ compromiso.responsable.unidad.nombre if compromiso.responsable.unidad else 'Sin unidad' }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ 'error' if compromiso.prioridad == 'urgente' else 'warning' if compromiso.prioridad == 'alta' else 'info' if compromiso.prioridad == 'media' else 'ghost' }}">
+                                {{ compromiso.prioridad }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ 'success' if compromiso.estado == 'verificado' else 'info' if compromiso.estado == 'completado' else 'warning' if compromiso.estado == 'en_progreso' else 'ghost' }}">
+                                {{ compromiso.estado.replace('_', ' ')|title }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if compromiso.fecha_limite %}
+                                <div class="{{ 'text-error font-bold' if compromiso.esta_vencido() }}">
+                                    {{ compromiso.fecha_limite.strftime('%d/%m/%Y') }}
+                                    {% if compromiso.esta_vencido() %}
+                                    <i class="fas fa-exclamation-triangle ml-1"></i>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <span class="text-base-content/50">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('compromisos.detalle', id=compromiso.id) }}" class="btn btn-sm btn-ghost">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if compromisos.pages > 1 %}
+        <div class="join flex justify-center mt-4">
+            {% if compromisos.has_prev %}
+            <a href="{{ url_for('compromisos.lista', page=compromisos.prev_num, estado=estado_actual, prioridad=prioridad_actual, responsable=responsable_actual) }}" 
+               class="join-item btn">«</a>
+            {% endif %}
+            
+            {% for page_num in compromisos.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    <a href="{{ url_for('compromisos.lista', page=page_num, estado=estado_actual, prioridad=prioridad_actual, responsable=responsable_actual) }}" 
+                       class="join-item btn {{ 'btn-active' if page_num == compromisos.page else '' }}">
+                        {{ page_num }}
+                    </a>
+                {% else %}
+                    <button class="join-item btn btn-disabled">...</button>
+                {% endif %}
+            {% endfor %}
+            
+            {% if compromisos.has_next %}
+            <a href="{{ url_for('compromisos.lista', page=compromisos.next_num, estado=estado_actual, prioridad=prioridad_actual, responsable=responsable_actual) }}" 
+               class="join-item btn">»</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-8">
+            <i class="fas fa-clipboard-list text-6xl text-base-content/30 mb-4"></i>
+            <p class="text-xl text-base-content/70">No se encontraron compromisos con los filtros aplicados</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

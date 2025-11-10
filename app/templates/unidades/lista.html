@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Unidades - GORE Ñuble{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-4xl font-bold">
+            <i class="fas fa-sitemap mr-2"></i>
+            Gestión de Unidades
+        </h1>
+        <p class="text-base-content/70 mt-2">Administrar unidades organizacionales</p>
+    </div>
+    <a href="{{ url_for('unidades.nueva') }}" class="btn btn-primary">
+        <i class="fas fa-plus mr-2"></i>
+        Nueva Unidad
+    </a>
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+        {% if unidades %}
+        <div class="overflow-x-auto">
+            <table class="table table-zebra">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Usuarios</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for unidad in unidades %}
+                    <tr class="{{ 'opacity-50' if not unidad.activa }}">
+                        <td class="font-bold">{{ unidad.nombre }}</td>
+                        <td>{{ unidad.descripcion[:60] if unidad.descripcion else '-' }}</td>
+                        <td>
+                            <span class="badge badge-neutral">{{ unidad.usuarios.count() }}</span>
+                        </td>
+                        <td>
+                            {% if unidad.activa %}
+                            <span class="badge badge-success badge-sm">Activa</span>
+                            {% else %}
+                            <span class="badge badge-error badge-sm">Inactiva</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <a href="{{ url_for('unidades.editar', id=unidad.id) }}" class="btn btn-sm btn-ghost">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                
+                                <form method="POST" action="{{ url_for('unidades.toggle_activa', id=unidad.id) }}" class="inline">
+                                    <button type="submit" class="btn btn-sm btn-ghost">
+                                        <i class="fas fa-{{ 'toggle-on text-success' if unidad.activa else 'toggle-off text-error' }}"></i>
+                                    </button>
+                                </form>
+                                
+                                {% if unidad.usuarios.count() == 0 %}
+                                <form method="POST" action="{{ url_for('unidades.eliminar', id=unidad.id) }}" class="inline">
+                                    <button type="submit" class="btn btn-sm btn-ghost text-error"
+                                            onclick="return confirm('¿Eliminar {{ unidad.nombre }}?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <button class="btn btn-sm btn-ghost btn-disabled" title="No se puede eliminar: tiene usuarios asignados">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="stats stats-vertical lg:stats-horizontal shadow">
+            <div class="stat">
+                <div class="stat-title">Total Unidades</div>
+                <div class="stat-value text-primary">{{ unidades|length }}</div>
+            </div>
+            
+            <div class="stat">
+                <div class="stat-title">Activas</div>
+                <div class="stat-value text-success">{{ unidades|selectattr('activa')|list|length }}</div>
+            </div>
+        </div>
+        
+        {% else %}
+        <div class="text-center py-8">
+            <i class="fas fa-sitemap text-6xl text-base-content/30 mb-4"></i>
+            <p class="text-xl text-base-content/70">No hay unidades registradas</p>
+            <a href="{{ url_for('unidades.nueva') }}" class="btn btn-primary mt-4">
+                <i class="fas fa-plus mr-2"></i>
+                Crear Primera Unidad
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

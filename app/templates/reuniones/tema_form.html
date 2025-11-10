@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Tema - {{ reunion.titulo }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold">Agregar Tema a la Agenda</h1>
+    <p class="text-lg text-base-content/70 mt-2">{{ reunion.titulo }}</p>
+</div>
+
+<div class="card bg-base-100 shadow-xl max-w-2xl">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">{{ form.titulo.label }}</span>
+                </label>
+                {{ form.titulo(class="input input-bordered", required=true, placeholder="Ej: Revisión de presupuesto 2025") }}
+                {% if form.titulo.errors %}
+                    {% for error in form.titulo.errors %}
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ error }}</span>
+                        </label>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">{{ form.descripcion.label }}</span>
+                </label>
+                {{ form.descripcion(class="textarea textarea-bordered h-24", placeholder="Detalles adicionales del tema...") }}
+                {% if form.descripcion.errors %}
+                    {% for error in form.descripcion.errors %}
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ error }}</span>
+                        </label>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="card-actions justify-end mt-6">
+                <a href="{{ url_for('reuniones.detalle', id=reunion.id) }}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plus mr-2"></i>
+                    Agregar Tema
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

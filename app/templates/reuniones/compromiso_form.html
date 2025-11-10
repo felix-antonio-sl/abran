@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Compromiso - {{ reunion.titulo }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold">Nuevo Compromiso</h1>
+    <p class="text-lg text-base-content/70 mt-2">{{ reunion.titulo }}</p>
+</div>
+
+<div class="card bg-base-100 shadow-xl max-w-2xl">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">{{ form.descripcion.label }}</span>
+                </label>
+                {{ form.descripcion(class="textarea textarea-bordered h-24", required=true) }}
+                {% if form.descripcion.errors %}
+                    {% for error in form.descripcion.errors %}
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ error }}</span>
+                        </label>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">{{ form.responsable_id.label }}</span>
+                </label>
+                {{ form.responsable_id(class="select select-bordered", required=true) }}
+                {% if form.responsable_id.errors %}
+                    {% for error in form.responsable_id.errors %}
+                        <label class="label">
+                            <span class="label-text-alt text-error">{{ error }}</span>
+                        </label>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">{{ form.prioridad.label }}</span>
+                    </label>
+                    {{ form.prioridad(class="select select-bordered", required=true) }}
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">{{ form.fecha_limite.label }}</span>
+                    </label>
+                    {{ form.fecha_limite(class="input input-bordered", type="date") }}
+                </div>
+            </div>
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">{{ form.observaciones.label }}</span>
+                </label>
+                {{ form.observaciones(class="textarea textarea-bordered h-20") }}
+            </div>
+            
+            <div class="card-actions justify-end mt-6">
+                <a href="{{ url_for('reuniones.detalle', id=reunion.id) }}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save mr-2"></i>
+                    Crear Compromiso
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

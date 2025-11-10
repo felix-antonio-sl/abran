@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Reuniones - GORE Ñuble{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-4xl font-bold">
+        <i class="fas fa-calendar-alt mr-2"></i>
+        Reuniones
+    </h1>
+    <a href="{{ url_for('reuniones.nueva') }}" class="btn btn-primary">
+        <i class="fas fa-plus mr-2"></i>
+        Nueva Reunión
+    </a>
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+        {% if reuniones.items %}
+        <div class="overflow-x-auto">
+            <table class="table table-zebra">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Título</th>
+                        <th>Estado</th>
+                        <th>Compromisos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reunion in reuniones.items %}
+                    <tr>
+                        <td>
+                            <div class="font-bold">{{ reunion.fecha_programada.strftime('%d/%m/%Y') }}</div>
+                            <div class="text-sm text-base-content/70">{{ reunion.fecha_programada.strftime('%H:%M') }}</div>
+                        </td>
+                        <td>{{ reunion.titulo }}</td>
+                        <td>
+                            <span class="badge badge-{{ 'info' if reunion.estado == 'pre' else 'warning' if reunion.estado == 'en_reunion' else 'success' }}">
+                                {{ 'PREPARACIÓN' if reunion.estado == 'pre' else 'EN REUNIÓN' if reunion.estado == 'en_reunion' else 'TERMINADA' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-neutral">{{ reunion.compromisos.count() }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('reuniones.detalle', id=reunion.id) }}" class="btn btn-sm btn-ghost">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if reuniones.pages > 1 %}
+        <div class="join flex justify-center mt-4">
+            {% if reuniones.has_prev %}
+            <a href="{{ url_for('reuniones.lista', page=reuniones.prev_num) }}" class="join-item btn">«</a>
+            {% endif %}
+            
+            {% for page_num in reuniones.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    <a href="{{ url_for('reuniones.lista', page=page_num) }}" 
+                       class="join-item btn {{ 'btn-active' if page_num == reuniones.page else '' }}">
+                        {{ page_num }}
+                    </a>
+                {% else %}
+                    <button class="join-item btn btn-disabled">...</button>
+                {% endif %}
+            {% endfor %}
+            
+            {% if reuniones.has_next %}
+            <a href="{{ url_for('reuniones.lista', page=reuniones.next_num) }}" class="join-item btn">»</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-8">
+            <i class="fas fa-calendar-times text-6xl text-base-content/30 mb-4"></i>
+            <p class="text-xl text-base-content/70">No hay reuniones registradas</p>
+            <a href="{{ url_for('reuniones.nueva') }}" class="btn btn-primary mt-4">
+                <i class="fas fa-plus mr-2"></i>
+                Crear Primera Reunión
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

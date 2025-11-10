@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if unidad else 'Nueva' }} Unidad - GORE Ñuble{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-4xl font-bold">
+        <i class="fas fa-sitemap mr-2"></i>
+        {{ 'Editar' if unidad else 'Nueva' }} Unidad
+    </h1>
+</div>
+
+<div class="card bg-base-100 shadow-xl max-w-2xl">
+    <div class="card-body">
+        <form method="POST">
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">Nombre de la Unidad</span>
+                </label>
+                <input type="text" name="nombre" class="input input-bordered" 
+                       value="{{ unidad.nombre if unidad else nombre or '' }}" 
+                       placeholder="Ej: División de Planificación" required>
+            </div>
+            
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text">Descripción (Opcional)</span>
+                </label>
+                <textarea name="descripcion" class="textarea textarea-bordered h-24" 
+                          placeholder="Descripción de la unidad, sus funciones o ámbito...">{{ unidad.descripcion if unidad else descripcion or '' }}</textarea>
+            </div>
+            
+            {% if unidad %}
+            <div class="alert alert-info mb-4">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <p class="font-bold">Usuarios asignados: {{ unidad.usuarios.count() }}</p>
+                    <p class="text-sm">Los usuarios mantendrán su asignación a esta unidad</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card-actions justify-end mt-6">
+                <a href="{{ url_for('unidades.lista') }}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save mr-2"></i>
+                    {{ 'Actualizar' if unidad else 'Crear' }} Unidad
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

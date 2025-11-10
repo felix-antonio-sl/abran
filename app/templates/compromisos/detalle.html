@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Compromiso #{{ compromiso.id }} - GORE Ñuble{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-3xl font-bold">Compromiso #{{ compromiso.id }}</h1>
+            <p class="text-sm text-base-content/70 mt-2">
+                Reunión: <a href="{{ url_for('reuniones.detalle', id=compromiso.reunion.id) }}" class="link">
+                    {{ compromiso.reunion.titulo }}
+                </a>
+            </p>
+        </div>
+        <span class="badge badge-{{ 'success' if compromiso.estado == 'verificado' else 'info' if compromiso.estado == 'completado' else 'warning' if compromiso.estado == 'en_progreso' else 'ghost' }} badge-lg">
+            {{ compromiso.estado.replace('_', ' ')|upper }}
+        </span>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Columna Principal -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Descripción -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h2 class="card-title">
+                    <i class="fas fa-file-alt mr-2"></i>
+                    Descripción
+                </h2>
+                <p class="text-lg">{{ compromiso.descripcion }}</p>
+                
+                {% if compromiso.observaciones %}
+                <div class="divider"></div>
+                <h3 class="font-bold">Observaciones</h3>
+                <p class="text-base-content/80">{{ compromiso.observaciones }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Historial -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h2 class="card-title">
+                    <i class="fas fa-history mr-2"></i>
+                    Historial de Cambios
+                </h2>
+                
+                {% if compromiso.historial.count() > 0 %}
+                <div class="space-y-3">
+                    {% for entrada in compromiso.historial %}
+                    <div class="flex gap-4 pb-3 border-b border-base-300 last:border-0">
+                        <div class="flex-shrink-0">
+                            <div class="avatar placeholder">
+                                <div class="bg-neutral text-neutral-content rounded-full w-10">
+                                    <span class="text-xs">{{ entrada.usuario.nombre[:2]|upper }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="font-bold">{{ entrada.usuario.nombre }}</p>
+                                    <p class="text-sm text-base-content/70">{{ entrada.accion.replace('_', ' ')|title }}</p>
+                                </div>
+                                <span class="text-xs text-base-content/60">
+                                    {{ entrada.creado_en.strftime('%d/%m/%Y %H:%M') }}
+                                </span>
+                            </div>
+                            
+                            {% if entrada.estado_anterior and entrada.estado_nuevo %}
+                            <div class="text-sm mt-1">
+                                <span class="badge badge-sm">{{ entrada.estado_anterior }}</span>
+                                <i class="fas fa-arrow-right mx-1"></i>
+                                <span class="badge badge-sm">{{ entrada.estado_nuevo }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if entrada.comentario %}
+                            <p class="text-sm mt-2 p-2 bg-base-200 rounded">{{ entrada.comentario }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-base-content/70">No hay historial registrado</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+        <!-- Información -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h3 class="card-title text-lg">Detalles</h3>
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-sm text-base-content/70">Responsable</p>
+                        <p class="font-bold">{{ compromiso.responsable.nombre }}</p>
+                        <p class="text-sm text-base-content/60">{{ compromiso.responsable.division }}</p>
+                    </div>
+                    
+                    <div class="divider my-2"></div>
+                    
+                    <div>
+                        <p class="text-sm text-base-content/70">Prioridad</p>
+                        <span class="badge badge-{{ 'error' if compromiso.prioridad == 'urgente' else 'warning' if compromiso.prioridad == 'alta' else 'info' if compromiso.prioridad == 'media' else 'ghost' }}">
+                            {{ compromiso.prioridad|upper }}
+                        </span>
+                    </div>
+                    
+                    <div>
+                        <p class="text-sm text-base-content/70">Fecha Límite</p>
+                        {% if compromiso.fecha_limite %}
+                        <p class="font-bold {{ 'text-error' if compromiso.esta_vencido() }}">
+                            {{ compromiso.fecha_limite.strftime('%d/%m/%Y') }}
+                            {% if compromiso.esta_vencido() %}
+                            <br><span class="badge badge-error badge-sm mt-1">VENCIDO</span>
+                            {% endif %}
+                        </p>
+                        {% else %}
+                        <p class="text-base-content/50">No definida</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="divider my-2"></div>
+                    
+                    <div>
+                        <p class="text-sm text-base-content/70">Creado</p>
+                        <p class="text-sm">{{ compromiso.creado_en.strftime('%d/%m/%Y %H:%M') }}</p>
+                    </div>
+                    
+                    {% if compromiso.completado_en %}
+                    <div>
+                        <p class="text-sm text-base-content/70">Completado</p>
+                        <p class="text-sm">{{ compromiso.completado_en.strftime('%d/%m/%Y %H:%M') }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if compromiso.verificado_en %}
+                    <div>
+                        <p class="text-sm text-base-content/70">Verificado por</p>
+                        <p class="font-bold">{{ compromiso.verificado_por.nombre }}</p>
+                        <p class="text-sm">{{ compromiso.verificado_en.strftime('%d/%m/%Y %H:%M') }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h3 class="card-title text-lg">Acciones</h3>
+                <div class="space-y-2">
+                    {% if compromiso.responsable_id == current_user.id and compromiso.estado in ['pendiente', 'en_progreso'] %}
+                    <a href="{{ url_for('compromisos.actualizar', id=compromiso.id) }}" class="btn btn-primary btn-sm w-full">
+                        <i class="fas fa-edit mr-2"></i>
+                        Actualizar Progreso
+                    </a>
+                    {% endif %}
+                    
+                    {% if (current_user.es_jefe() or current_user.es_admin()) and compromiso.estado == 'completado' %}
+                    <form method="POST" action="{{ url_for('compromisos.verificar', id=compromiso.id) }}" class="w-full">
+                        <button type="submit" class="btn btn-success btn-sm w-full"
+                                onclick="return confirm('¿Verificar este compromiso como completado?')">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            Verificar Compromiso
+                        </button>
+                    </form>
+                    
+                    <button onclick="rechazar_modal.showModal()" class="btn btn-warning btn-sm w-full">
+                        <i class="fas fa-times-circle mr-2"></i>
+                        Rechazar
+                    </button>
+                    {% endif %}
+                    
+                    {% if current_user.es_jefe() or current_user.es_admin() %}
+                    <a href="{{ url_for('compromisos.editar', id=compromiso.id) }}" class="btn btn-ghost btn-sm w-full justify-start">
+                        <i class="fas fa-edit mr-2"></i>
+                        Editar Compromiso
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('compromisos.lista') }}" class="btn btn-ghost btn-sm w-full justify-start">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Volver a Lista
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para rechazar -->
+<dialog id="rechazar_modal" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Rechazar Compromiso</h3>
+        <form method="POST" action="{{ url_for('compromisos.rechazar', id=compromiso.id) }}">
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text">Motivo del rechazo</span>
+                </label>
+                <textarea name="comentario" class="textarea textarea-bordered h-24" 
+                          placeholder="Explica por qué no se acepta como completado..." required></textarea>
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="rechazar_modal.close()">Cancelar</button>
+                <button type="submit" class="btn btn-warning">Rechazar</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
+{% endblock %}
